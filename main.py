@@ -35,5 +35,4 @@ for vaga in dados["data"]:
                     envio.raise_for_status()
                     cursor.execute("INSERT INTO vagas (id) VALUES (?)", (vaga["id"],))
                     cx.commit()
-print(len(dados["data"]))
                         
