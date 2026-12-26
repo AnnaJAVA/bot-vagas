@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 load_dotenv()
 webhook = os.getenv("WEBHOOK_URL")
 
-resposta = requests.get("https://portal.gupy.io/api/job-search/jobs?jobName=java&limit=50")
+resposta = requests.get("https://portal.gupy.io/api/job-search/jobs?jobName=java&limit=100")
 dados = resposta.json()
 
 cx = sqlite3.connect("vagas.db")
@@ -35,5 +35,5 @@ for vaga in dados["data"]:
                     envio.raise_for_status()
                     cursor.execute("INSERT INTO vagas (id) VALUES (?)", (vaga["id"],))
                     cx.commit()
-                    print(len(dados["data"]))
+print(len(dados["data"]))
                         
