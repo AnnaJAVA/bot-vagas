@@ -1,6 +1,12 @@
 import requests
 import unicodedata 
 import sqlite3
+import os
+
+
+from dotenv import load_dotenv
+load_dotenv()
+webhook = os.getenv("WEBHOOK_URL")
 
 resposta = requests.get("https://portal.gupy.io/api/job-search/jobs?jobName=java&limit=50")
 dados = resposta.json()
@@ -24,9 +30,10 @@ for vaga in dados["data"]:
                 cursor.execute("SELECT * FROM vagas WHERE id = ?", (vaga["id"],))
                 resultado = cursor.fetchone()
                 if resultado == None:
+                    texto = f"{vaga['name']} - {vaga['jobUrl']} - {vaga['workplaceType']}"
+                    envio = requests.post(webhook, json={"content": texto})
+                    envio.raise_for_status()
                     cursor.execute("INSERT INTO vagas (id) VALUES (?)", (vaga["id"],))
                     cx.commit()
-                    if vaga["workplaceType"] == "remote": 
-                        print(f"{vaga['name']} - {vaga['workplaceType']}" )
-                    else: 
-                        print(f"{vaga['name']} - {vaga['workplaceType']} - {vaga['city']}")
+                    print(len(dados["data"]))
+                        
